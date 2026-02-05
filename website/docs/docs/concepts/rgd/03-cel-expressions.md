@@ -113,6 +113,37 @@ name: "app-${string(schema.spec.replicas)}"
 ```
 :::
 
+### Multiline Expressions and YAML Block Scalars
+
+YAML block scalars (`|` and `>`) often add a **trailing newline**. For fields that must be a *standalone* expression (like `includeWhen` and `readyWhen`), a trailing newline means the value is no longer exactly `${...}` and validation fails.
+
+Use the **chomp indicator** `-` to strip the final newline:
+
+```kro
+includeWhen:
+  - |-
+    ${
+      schema.spec.enabled &&
+      schema.spec.count > 0
+    }
+```
+
+If you prefer folded scalars (`>`), also use `>-` to avoid the trailing newline:
+
+```kro
+readyWhen:
+  - >-
+    ${
+      self.status.phase == "Ready" &&
+      self.status.observedGeneration == self.metadata.generation
+    }
+```
+
+:::note
+- `|` preserves newlines; `>` folds them into spaces.
+- The `-` is what removes the final newline.
+:::
+
 ## Referencing Data
 
 ### The `schema` Variable
@@ -417,4 +448,4 @@ status:
 - **[Dependencies & Ordering](./04-dependencies-ordering.md)** - Learn how CEL expressions create dependencies
 - **[Conditional Creation](./02-resource-definitions/02-conditional-creation.md)** - Use CEL for `includeWhen` conditions
 - **[Readiness](./02-resource-definitions/03-readiness.md)** - Use CEL for `readyWhen` conditions
-- **[External References](./02-resource-definitions/04-external-references.md)** - Reference external resources with CEL
+- **[External References](./02-resource-definitions/05-external-references.md)** - Reference external resources with CEL

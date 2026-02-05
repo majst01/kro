@@ -255,6 +255,26 @@ spec:
                   type: string
               required: [name]
 ```
+#### Adding Labels and Annotations to CRDs
+
+You can also apply custom labels and annotations to the generated CRD using the `metadata` field.
+This is useful for organizing CRDs and integrating with external tools.
+
+```kro
+schema:
+  apiVersion: v1alpha1
+  kind: Application
+  metadata:
+    labels:
+      team: platform
+      managed-by: kro
+      environment: production
+    annotations:
+      description: "Application resource for managing web applications"
+  spec:
+    name: string | required=true
+```
+The labels and annotations you define here will be applied to the CRD itself (not to instances of the CRD).
 
 ### 2. Instance Validation
 
@@ -266,6 +286,10 @@ When users create instances, Kubernetes validates them against the generated CRD
 ### 3. Status Updates
 
 kro continuously evaluates status expressions and updates instance status as resources change. If a deployment's replica count changes, the corresponding status field updates automatically.
+
+### 4. Schema Updates
+
+When you update an RGD's schema, kro checks whether the changes are compatible with existing instances. Changes like removing fields, changing types, or adding required fields without defaults are considered breaking and will be blocked by default. See [Breaking Changes](./00-overview.md#breaking-changes) for how to allow breaking changes when needed.
 
 ## Custom Types
 
@@ -285,6 +309,25 @@ schema:
 ```
 
 Custom types are expanded inline when kro generates the CRD.
+
+### Recursive Custom Types
+
+Custom types can reference other custom types. kro resolves dependencies automatically and detects cyclic references:
+
+```yaml
+schema:
+  types:
+    Address:
+      street: string
+      city: string
+    Person:
+      name: string
+      address: Address
+  spec:
+    owner: Person
+```
+
+For more details about SimpleSchema syntax and custom types, see the [SimpleSchema Specification](../../../api/specifications/simple-schema.md).
 
 ## Additional Printer Columns
 
